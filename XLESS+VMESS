@@ -1,0 +1,74 @@
+{
+  "log": { "loglevel": "warning" },
+  "inbounds": [
+    {
+      "tag": "socks-in",
+      "listen": "127.0.0.1",
+      "port": 10808,
+      "protocol": "socks",
+      "settings": { "auth": "noauth", "udp": true },
+      "sniffing": { "enabled": true, "destOverride": ["http", "tls", "quic"] }
+    },
+    {
+      "tag": "http-in",
+      "listen": "127.0.0.1",
+      "port": 10809,
+      "protocol": "http",
+      "sniffing": { "enabled": true, "destOverride": ["http", "tls", "quic"] }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "protocol": "vless",
+      "settings": {
+        "address": "your.domain.com",
+        "port": 443,
+        "id": "__UUID1__",
+        "encryption": "none"
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "your.domain.com",
+          "fingerprint": "chrome",
+          "alpn": ["h2", "http/1.1"]
+        },
+        "xhttpSettings": {
+          "path": "/__PATH__",
+          "mode": "packet-up"
+        }
+      }
+    },
+    {
+      "tag": "proxy-ws",
+      "protocol": "vmess",
+      "settings": {
+        "address": "your.domain.com",
+        "port": 443,
+        "id": "__UUID1__",
+        "security": "auto"
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "your.domain.com",
+          "fingerprint": "chrome",
+          "alpn": ["http/1.1"]
+        },
+        "wsSettings": { "path": "/vmws" }
+      }
+    },
+    { "tag": "direct", "protocol": "freedom" }
+  ],
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [
+      { "type": "field", "outboundTag": "direct", "ip": ["geoip:private", "geoip:cn"] },
+      { "type": "field", "outboundTag": "direct", "domain": ["geosite:cn"] },
+      { "type": "field", "outboundTag": "proxy", "network": "tcp,udp" }
+    ]
+  }
+}
